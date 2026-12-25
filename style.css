@@ -127,6 +127,7 @@ body.focus #side,body.focus #tabs,body.focus #top,body.focus .aside,body.focus #
 .back::view-transition-old(page){z-index:0;animation:hold .62s both}.back::view-transition-new(page){z-index:2;animation:unturn .62s cubic-bezier(.3,.6,.3,1) both}
 @keyframes turn{to{transform:perspective(1700px) rotateY(-96deg)}}@keyframes unturn{from{transform:perspective(1700px) rotateY(-96deg)}}@keyframes hold{to{opacity:1}}
 
+@media(min-width:901px) and (max-height:760px){.hero h1{font-size:clamp(40px,10.5vh,72px)}.herotext{padding-block:32px}.herotext p{margin:16px 0 20px;font-size:17.5px}}
 @media(max-width:900px){
  #topnav{display:none}.herogrid{grid-template-columns:minmax(0,1fr);min-height:0;gap:8px}.herotext{padding-block:36px 26px}.book{max-width:480px;margin:auto}.leaf{min-height:400px;padding:34px 18px 118px 58px;font-size:17px}.biro{bottom:88px;width:58%}.tick{left:60px}.paper{background-image:linear-gradient(90deg,transparent 42px,#ee8b98 42px 44px,transparent 44px),repeating-linear-gradient(#fff 0 33px,#c1cdf6 33px 34px)}.nt{font-size:20px}
  .trygrid,.howgrid,.threadgrid,.passgrid,.qgrid,.two{grid-template-columns:minmax(0,1fr)}
