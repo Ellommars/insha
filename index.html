@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Insha: college application reviewer</title>
+<meta name="description" content="Write your essay, activities, honors and supplements in one place, with every limit counted and every weak spot marked. Made with Kenyan and African students in mind.">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#1f3cc0">
+<meta property="og:title" content="Insha: college application reviewer">
+<meta property="og:description" content="Your whole application, read in one sitting.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header id="top">
+  <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h20a3 3 0 0 1 3 3v21H8a3 3 0 0 1-3-3z" fill="#fff"/><path d="M11 4v24" stroke="#d3162f" stroke-width="2"/><path d="M15 12h9M15 17h9M15 22h5" stroke="#1f3cc0" stroke-width="2"/></svg>Insha</a>
+  <nav id="topnav" aria-label="Site"><a href="#how">How it marks</a><a href="#passes">Passes</a><a href="#questions">Questions</a></nav>
+  <button id="suggest" class="btn line" data-do="suggest">Suggest a change</button>
+  <a class="btn white" id="deskbtn" href="#desk">My desk</a>
+</header>
+
+<main id="main">
+<div id="home">
+  <section class="hero">
+    <div class="wrap herogrid">
+      <div class="herotext">
+        <h1>Your whole application, read in one sitting</h1>
+        <p>Admissions officers read your essay, activities and answers together. So does Insha. It counts every limit, marks what to fix, and leaves the words to you.</p>
+        <div class="row"><a class="btn white" href="#desk">Open my desk</a><button class="btn line" data-do="sample">See a sample student</button></div>
+      </div>
+      <div class="stage">
+        <button id="book" class="book" aria-label="Open or close the exercise book">
+          <span class="leaf paper">
+            <span class="ln">The radio had been dead for a year when my uncle slid it across the stall and said, “Yours now.”</span>
+            <span class="nt n1">Good. I am in the room already.</span>
+            <span class="ln"><span class="ul">I have always been passionate about technology.</span></span>
+            <span class="nt n2">Show me. What did your hands do next?</span>
+            <span class="ln">I found the fault on the ninth evening: one cracked joint, thinner than a hair.</span>
+            <svg class="tick" viewBox="0 0 60 50" aria-hidden="true"><path pathLength="1" d="M6 28 L22 44 L54 6"/></svg>
+          </span>
+          <span class="cover">
+            <span class="coverin"><span class="ctitle">Exercise book</span><span class="lab"><span>Name <b>You</b></span><span>Subject <b>My story</b></span><span>Words <b>650</b></span></span><span class="cfoot">Tap to open</span></span>
+          </span>
+          <svg class="biro" viewBox="0 0 320 26" aria-hidden="true"><path d="M0 13 26 6v14z" fill="#e9c9a0"/><path d="M0 13 10 10.300v5.400z" fill="#3a3f55"/><path d="M26 5h226v16H26z" fill="#f4f5fb"/><path d="M26 15h226v6H26z" fill="#cfd5ea"/><path d="M58 12h180v3H58z" fill="#d3162f"/><path d="M252 3h62a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-62z" fill="#d3162f"/><path d="M252 15h68v2a6 6 0 0 1-6 6h-62z" fill="#a30f23"/><path d="M262 0h50v4h-50z" fill="#a30f23"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="try">
+    <div class="wrap trygrid">
+      <div><h2>Type an activity. Watch the box fill.</h2><p>Common App gives you 150 characters to describe years of work. Spaces count.</p>
+      <div class="row chips" id="trychips"></div></div>
+      <div class="trybox"><label for="tryin">What you did</label><textarea id="tryin" rows="3" spellcheck="true"></textarea><div class="meter"><i id="trybar"></i></div><div class="count" id="trycount"></div><div id="tryout" aria-live="polite"></div></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap"><h2>One page, read five ways</h2><p class="lead">Each part has its own weight. Growth counts most, because hardship alone is not the story. What you did next is.</p></div>
+    <div class="wrap howgrid">
+      <div class="howpage"><div class="paper" id="howpaper" data-on="hook"></div></div>
+      <div class="steps" id="howsteps"></div>
+    </div>
+  </section>
+
+  <section class="threadsec">
+    <div class="wrap threadgrid">
+      <div class="threadtext"><h2>A reader looks for the thread</h2><p>Four boxes on a form, filled in on four different nights. In the reader’s hands they become one person. The whole check shows which words tie your parts together, and which story you told twice.</p><button class="btn" data-do="sample" data-to="check">See the sample’s thread</button></div>
+      <div class="threadlist"><svg viewBox="0 0 80 400" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0C-10 60 90 110 40 170S-6 270 40 310 70 370 40 400"/></svg><ol id="threadol"></ol></div>
+    </div>
+  </section>
+
+  <section class="translate">
+    <div class="wrap"><h2>Your school, explained to a stranger</h2><p class="lead">A reader in another country may never have seen a KCSE slip. Pick yours to see what they need to be told.</p>
+    <div class="tabs" id="schtabs" role="tablist" aria-label="School systems"></div><p class="schout" id="schout" aria-live="polite"></p></div>
+  </section>
+
+  <section class="passes" id="passes">
+    <div class="wrap"><h2>Pay once by M-Pesa. Nothing renews by itself.</h2>
+      <div class="passgrid">
+        <div class="slider"><label for="months">Months until your last deadline</label><output id="monthsout" for="months">4</output><input id="months" type="range" min="1" max="8" value="4"><p id="passadvice"></p></div>
+        <dl class="price"><div><dt>Free</dt><dd>KES 0</dd><dd class="d">Editors, counters, deadlines and one full review.</dd></div><div id="pm"><dt>Monthly pass</dt><dd>KES 1,000</dd><dd class="d">Essay, activity and supplement reviews for one month.</dd></div><div id="pc"><dt>Full cycle pass</dt><dd>KES 3,500</dd><dd class="d">The same for five months. Saves KES 1,500.</dd></div><div><dt>Human reader</dt><dd>Per review</dd><dd class="d">Line by line notes from a mentor. Price not set yet.</dd></div></dl>
+      </div>
+      <p class="note">This is a preview. Payments are not connected, so nothing is charged and everything here is open.</p>
+    </div>
+  </section>
+
+  <section id="questions"><div class="wrap qgrid"><h2>Questions people ask</h2><div id="faq"></div></div></section>
+
+  <section class="last"><div class="wrap"><h2>Start with one true sentence</h2><a class="btn white" href="#desk">Open my desk</a></div></section>
+  <footer><div class="wrap"><p>Insha is an independent preview. It is not affiliated with Common App or any university, and no mark here predicts admission.</p><p>Your work stays in this browser. There are no ads and no trackers.</p></div></footer>
+</div>
+
+<div id="app" hidden>
+  <nav id="side" aria-label="Application"></nav>
+  <div id="col"><div id="bar"><span id="status" role="status"></span><span id="barx"></span></div><div id="view"></div></div>
+</div>
+</main>
+<nav id="tabs" aria-label="Application, quick links" hidden></nav>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<script src="content.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body>
+</html>
