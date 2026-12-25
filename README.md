@@ -25,6 +25,6 @@ A preview website that helps students, especially in Kenya and across Africa, pr
 | `app.js` | How the pages behave |
 | `style.css` | How it looks and moves |
 
-When you change any file, raise the number in `const V` at the top of `sw.js`, so that phones drop the old copy.
+When you change any file, raise the number in `const V` in `sw.js` and the `?v=` numbers in `index.html`, so that phones drop the old copy.
 
 The sample student and every example are invented. Not affiliated with Common App or any university. Fonts: Archivo, Literata and Kalam, under the SIL Open Font License.
