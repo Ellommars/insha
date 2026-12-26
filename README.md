@@ -26,7 +26,7 @@
 | --- | --- |
 | `content.js` | Words, examples, prompts, questions and the sample student |
 | `engine.js` | The checks |
-| `unis.js` | The universities, their drawings and aid notes |
+| `unis.js`, `photos/` | The universities, their photos, credits and aid notes |
 | `answers.js` | What Ask Wing knows |
 | `import.js` | Reading a PDF |
 | `account.js`, `config.js` | Email accounts |
