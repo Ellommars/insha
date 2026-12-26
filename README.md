@@ -1,6 +1,6 @@
-# Insha
+# EssayWing
 
-A preview website that helps students, especially in Kenya and across Africa, prepare applications for the Common App.
+**College application and essay review**, for students in Kenya and across Africa who apply through the Common App.
 
 **Open it:** https://ellommars.github.io/insha/
 
@@ -10,21 +10,28 @@ A preview website that helps students, especially in Kenya and across Africa, pr
 - Deadlines that can be added to a calendar
 - Reading links: a mentor opens a link, taps sentences to leave notes, and sends a link back
 - A whole check for limits, repeated wording and shared themes
+- PDF upload that sorts a whole application into sections, on the student's own device
+- Dream universities, a teacher sheet for recommendation letters, and interview practice
+- Sign-up pages, with email accounts ready to switch on (see `supabase/`)
 - Works offline and can be installed on a phone
 
 ## What is not connected yet
 - **AI review.** The marks are simple pattern checks. The full review on the sample student was written by hand.
 - **Payments.** Prices are shown, but nothing can be charged.
-- **Accounts.** Work is saved only in the visitor's own browser.
+- **Accounts.** The code is ready, but no account server is connected. Until then, work is saved only in the visitor's own browser.
 
 ## Files
 | File | What to change there |
 | --- | --- |
 | `content.js` | Words, examples, prompts, questions and the sample student |
 | `engine.js` | The checks |
+| `unis.js` | The universities, their drawings and aid notes |
+| `import.js` | Reading a PDF |
+| `account.js`, `config.js` | Email accounts |
+| `brand/` | Logo and link preview picture |
 | `app.js` | How the pages behave |
 | `style.css` | How it looks and moves |
 
 When you change any file, raise the number in `const V` in `sw.js` and the `?v=` numbers in `index.html`, so that phones drop the old copy.
 
-The sample student and every example are invented. Not affiliated with Common App or any university. Fonts: Archivo, Literata and Kalam, under the SIL Open Font License.
+The sample student and every example are invented. Not affiliated with Common App or any university. Fonts: Archivo, Literata and Kalam, under the SIL Open Font License. PDF reading: PDF.js, under the Apache License 2.0.

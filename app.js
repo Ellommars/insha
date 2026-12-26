@@ -1,4 +1,4 @@
-/* Insha app. Everything runs and stays in the browser. */
+/* EssayWing app. Everything runs and stays in the browser. */
 {
 const E = Engine, W = E.words, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6,14 +6,14 @@ const clone = o => JSON.parse(JSON.stringify(o)), uid = () => Math.random().toSt
 const stamp = () => new Date().toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const li = a => a.length ? `<ul class="list">${a.map(x => `<li class="${x[0] ? '' : 'bad'}">${esc(x[1])}</li>`).join('')}</ul>` : '';
-const ICON = { desk: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', essay: 'M5 3h10l4 4v14H5zM8 11h8M8 15h8', activities: 'M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10', honors: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M8.500 14 7 21l5-3 5 3-1.500-7', context: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8v.01', schools: 'M3 10l9-5 9 5-9 5zM7 12v5c3 2 7 2 10 0v-5', check: 'M4 7c5-5 7 5 12 0M4 17c5-5 11 5 16-2M16 7l4 4', examples: 'M4 5h7v15H4zM13 5h7v15h-7z', settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', more: 'M5 12h.01M12 12h.01M19 12h.01' };
+const ICON = { desk: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', essay: 'M5 3h10l4 4v14H5zM8 11h8M8 15h8', activities: 'M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10', honors: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12M8.500 14 7 21l5-3 5 3-1.500-7', context: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8v.01', schools: 'M3 10l9-5 9 5-9 5zM7 12v5c3 2 7 2 10 0v-5', check: 'M4 7c5-5 7 5 12 0M4 17c5-5 11 5 16-2M16 7l4 4', examples: 'M4 5h7v15H4zM13 5h7v15h-7z', upload: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5', settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', teacher: 'M6 3h9l4 4v14H6zM9 11h7M9 15h4M14 18l2 2 4-5', interview: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3' };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`, TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 13l5 5L20 5"/></svg>';
-const VIEWS = [['desk', 'Desk'], ['essay', 'Essay'], ['activities', 'Activities'], ['honors', 'Honors'], ['context', 'Context'], ['schools', 'Schools'], ['check', 'Whole check'], ['examples', 'Examples'], ['settings', 'Settings']];
-const ORDER = [...VIEWS.map(v => v[0]), 'more', 'read'];
+const VIEWS = [['desk', 'Desk'], ['upload', 'Upload a PDF'], ['essay', 'Essay'], ['activities', 'Activities'], ['honors', 'Honors'], ['context', 'Context'], ['schools', 'Schools'], ['check', 'Whole check'], ['teacher', 'Teacher sheet'], ['interview', 'Interview practice'], ['examples', 'Examples'], ['settings', 'Settings']];
+const ORDER = ['desk', 'upload', 'activities', 'honors', 'essay', 'context', 'schools', 'check', 'teacher', 'interview', 'examples', 'settings', 'signin', 'join', 'read'], BARE = ['read', 'join', 'signin'], FLOW = ['desk', 'activities', 'honors', 'essay', 'context', 'schools', 'check'];
 
 /* ---------- saved work ---------- */
 const KEY = 'insha-v2';
-const blank = () => ({ profile: { name: '', school: '', country: 'Kenya', curr: '', major: '', gap: false }, essay: { prompt: 0, text: '', ideas: {}, versions: [], notes: [], review: null }, activities: [], honors: [], context: { chal: '', add: '', prog: '' }, schools: [], suggestions: [] });
+const blank = () => ({ profile: { name: '', school: '', country: 'Kenya', curr: '', major: '', gap: false }, essay: { prompt: 0, text: '', ideas: {}, versions: [], notes: [], review: null }, activities: [], honors: [], context: { chal: '', add: '', prog: '' }, schools: [], dreams: [], letter: { teacher: '', subject: '', moments: '', proud: '', by: '' }, suggestions: [] });
 /* accept only the shape we expect, so an old or damaged backup cannot break the page */
 const str = (v, n = 20000) => typeof v === 'string' ? v.slice(0, n) : typeof v === 'number' ? String(v) : '', arr = (v, n) => Array.isArray(v) ? v.slice(0, n) : [], obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 function tidy(x) {
@@ -26,6 +26,8 @@ function tidy(x) {
   b.honors = arr(x.honors, 5).map(h => { h = obj(h); return { id: uid(), title: str(h.title, 500), level: LEVELS.includes(h.level) ? h.level : 'School', grades: str(h.grades, 40) }; });
   for (const k in b.context) b.context[k] = str(c[k]);
   b.schools = arr(x.schools, 25).map(s => { s = obj(s); const d = {}; TODO.forEach(t => d[t[0]] = obj(s.done)[t[0]] === true); return { id: uid(), name: str(s.name, 160), round: ROUNDS.includes(s.round) ? s.round : ROUNDS[0], date: /^\d{4}-\d\d-\d\d$/.test(s.date) ? s.date : '', done: d, prompts: arr(s.prompts, 15).map(q => { q = obj(q); return { id: uid(), q: str(q.q, 2000), limit: Math.max(1, Math.min(5000, +q.limit || 250)), text: str(q.text, 40000) }; }) }; });
+  for (const k in b.letter) b.letter[k] = str(obj(x.letter)[k], 2000);
+  b.dreams = [...new Set(arr(x.dreams, 30))].filter(d => UNIS.some(u => u.id === d));
   b.suggestions = arr(x.suggestions, 60).map(s => ({ at: str(obj(s).at, 60), where: str(obj(s).where, 60), text: str(obj(s).text, 2000) }));
   return b;
 }
@@ -35,10 +37,33 @@ let S = blank(), demo = null, timer, canSave = true;
 const D = () => demo || S;
 const status = t => { const s = $('#status'); if (s.textContent !== t) s.textContent = t; };
 function load() { try { const v = localStorage.getItem(KEY); if (v) S = tidy(JSON.parse(v)); } catch (e) { canSave = false; } }
-function save() { clearTimeout(timer); timer = null; try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; if (!demo) status('Saved on this device'); } catch (e) { canSave = false; status('This browser is not letting the site save. Download a backup in Settings.'); } }
+function save() { clearTimeout(timer); timer = null; try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = true; if (!demo) status(savedText()); cloudSoon(); } catch (e) { canSave = false; status('This browser is not letting the site save. Download a backup in Settings.'); } }
+const savedText = () => Account.user ? (meta.dirty ? 'Saved here. Sending to your account…' : 'Saved to your account') : 'Saved on this device';
 function touch() { if (demo) return; status('Saving…'); clearTimeout(timer); timer = setTimeout(save, 500); }
 addEventListener('pagehide', () => timer && save()); addEventListener('visibilitychange', () => document.hidden && timer && save());
 addEventListener('storage', e => { if (e.key === KEY && e.newValue && !timer && !demo) { try { S = tidy(JSON.parse(e.newValue)); if (view !== 'home') draw(); } catch (_) {} } });
+
+/* ---------- account copy ---------- */
+let meta = {}, cloudT, sending = false; try { meta = JSON.parse(localStorage.getItem('insha-meta') || '{}') || {}; } catch (e) {}
+const setMeta = m => { meta = m; try { localStorage.setItem('insha-meta', JSON.stringify(m)); } catch (e) {} };
+const empty = b => !b.essay.text.trim() && !b.activities.length && !b.honors.length && !b.schools.length && !CTX.some(c => b.context[c[0]].trim());
+function cloudSoon() { if (!Account.user) return; setMeta({ ...meta, dirty: true }); clearTimeout(cloudT); cloudT = setTimeout(send, 1500); }
+async function send() {
+  if (!Account.user || sending || meta.owner !== Account.user.id) return; sending = true; const was = JSON.stringify(S);
+  try { const at = await Account.push(JSON.parse(was)); setMeta({ owner: Account.user.id, at, dirty: was !== JSON.stringify(S) }); if (meta.dirty) cloudT = setTimeout(send, 1500); }
+  catch (e) { if (e.out) toast(e.say); else cloudT = setTimeout(send, 20000); }
+  sending = false; if (view !== 'home' && !demo && !timer) status(savedText());
+}
+async function sync() {
+  if (!Account.user) return; let row; try { row = await Account.pull(); } catch (e) { toast(e.say || 'Could not reach your account.'); return; }
+  const id = Account.user.id, take = () => { S = tidy(row.data); setMeta({ owner: id, at: row.updated_at, dirty: false }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (view !== 'home') draw(); header(); }, give = () => { setMeta({ owner: id, at: row?.updated_at, dirty: true }); send(); };
+  if (!row) return give(); const mine = meta.owner === id;
+  if (mine && !meta.dirty || empty(S)) return take(); if (mine && row.updated_at === meta.at || JSON.stringify(tidy(row.data).essay) === JSON.stringify(S.essay) && empty(tidy(row.data))) return give();
+  const R = tidy(row.data), d = b => `${W(b.essay.text)} words, ${b.activities.length} activities, ${b.schools.length} schools`;
+  dialog(`<h2 id="dlgt">Which book do you want?</h2><div class="stack"><p>Your account and this device hold different work.</p><p><b>On your account:</b> ${d(R)}<br><b>On this device:</b> ${d(S)}</p><button id="tk">Use my account’s book</button><button class="q" id="gv">Use this device’s book</button><p class="s">The other one downloads as a backup first, so nothing is lost.</p></div>`);
+  $('#tk').onclick = () => { download('essaywing-this-device.json', 'application/json', JSON.stringify(S, null, 1)); dlg.close(); take(); }; $('#gv').onclick = () => { download('essaywing-from-account.json', 'application/json', JSON.stringify(R, null, 1)); dlg.close(); give(); };
+}
+addEventListener('online', () => meta.dirty && send());
 
 /* ---------- small pieces ---------- */
 const fid = p => 'f-' + p.replace(/\./g, '-'), get = (o, p) => p.split('.').reduce((a, k) => a?.[k], o), put = (o, p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((a, x) => a[x], o)[l] = v; };
@@ -57,11 +82,44 @@ const pips = (n, of) => `<span class="pips" aria-label="${n} of ${of}">${Array.f
 
 /* ---------- views ---------- */
 let view = 'home', ui = { mode: 'write', tab: 'signs', mark: -1, note: 0, cmp: -1, ex: {} }, reading = null, incoming = null;
+const nextStep = d => {
+  const n = W(d.essay.text), soon = d.schools.filter(s => s.date && days(s.date) >= 0).sort((a, b) => a.date < b.date ? -1 : 1)[0], open = soon && soon.prompts.filter(p => !W(p.text)).length, bad = d.activities.findIndex(a => !a.desc.trim() || E.activity(a).some(x => !x[0])), red = n ? E.marks(d.essay.text).filter(m => !m.good).length : 0, nodate = d.schools.find(s => !s.date);
+  if (!n && !d.activities.length) return ['Upload what you have, or add one activity', 'Five minutes is enough to start.', 'upload'];
+  if (soon && days(soon.date) <= 14 && open) return [`Write ${open} answer${open > 1 ? 's' : ''} for ${soon.name || 'your next school'}`, `${days(soon.date)} days left.`, 'schools'];
+  if (!d.activities.length) return ['Add your first activity', 'Family duties and paid work count.', 'activities'];
+  if (bad > -1) return [`Sharpen activity ${bad + 1}`, 'It needs a stronger verb or a number.', 'activities'];
+  if (!n) return ['Write 250 rough words', 'Rough is fine. Open Ideas on the essay page if you are stuck.', 'essay'];
+  if (n < 250 || n > 650) return [n < 250 ? `Add ${250 - n} words to your essay` : `Cut ${n - 650} words from your essay`, 'It must be 250 to 650 words.', 'essay'];
+  if (red) return [`Look at ${red} red mark${red > 1 ? 's' : ''} on your essay`, 'Press Marked to see them.', 'essay'];
+  if (d.profile.gap && !d.context.prog.trim()) return ['Explain your gap year', 'Two or three sentences will do.', 'context'];
+  if (!d.essay.notes.length) return ['Send your essay to someone you trust', 'A person notices what no checker can.', 'essay'];
+  if (nodate) return [`Find the deadline for ${nodate.name || 'your school'}`, 'Copy it from their official page.', 'schools'];
+  return ['Run the whole check', 'Read everything together one last time.', 'check'];
+};
+const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '';
+const teacherFacts = d => { const p = d.profile, up = d.schools.filter(s => s.date && days(s.date) >= 0).sort((a, b) => a.date < b.date ? -1 : 1); return { p, L: d.letter, by: d.letter.by || '', acts: d.activities.filter(a => a.desc.trim()).slice(0, 5), hon: d.honors.filter(h => h.title.trim()), up }; };
+const teacherSheet = d => { const { p, L, by, acts, hon, up } = teacherFacts(d); return `<h3>${L.teacher ? 'For ' + esc(L.teacher) : 'For my teacher'}</h3><p class="tname">${esc(p.name || 'Your name')}</p><p>${[p.school, p.curr].filter(Boolean).map(esc).join(', ')}${p.major ? `<br>Hopes to study ${esc(p.major)}` : ''}</p>${by ? `<p class="pen"><b>Needed by ${nice(by)}</b></p>` : ''}${L.moments ? `<h4>You may remember</h4><p>${esc(L.moments)}</p>` : ''}${L.proud ? `<h4>What I kept at</h4><p>${esc(L.proud)}</p>` : ''}${acts.length ? `<h4>Outside class</h4><ul>${acts.map(a => `<li><b>${esc([a.role, a.org].filter(Boolean).join(', ') || a.kind)}.</b> ${esc(a.desc)}</li>`).join('')}</ul>` : ''}${hon.length ? `<h4>Honors</h4><ul>${hon.map(h => `<li>${esc(h.title)} (${esc(h.level)})</li>`).join('')}</ul>` : ''}${up.length ? `<h4>Where and when</h4><ul>${up.map(s => `<li>${esc(s.name)}, ${nice(s.date)}</li>`).join('')}</ul>` : ''}<h4>What helps most in a letter</h4><p>One or two short stories from class, and how I compare with other students you have taught.</p>`; };
+const teacherText = d => { const { p, L, by, acts, hon, up } = teacherFacts(d); return [`${L.teacher ? 'Dear ' + L.teacher + ',\n\n' : ''}Thank you for considering writing a recommendation letter for me. Here are some facts that may help.`, `${p.name || ''}${p.school ? ', ' + p.school : ''}${p.major ? '\nHopes to study ' + p.major : ''}`, by && 'Needed by ' + nice(by), L.moments && 'You may remember: ' + L.moments, L.proud && 'What I kept at: ' + L.proud, acts.length && 'Outside class:\n' + acts.map(a => `- ${[a.role, a.org].filter(Boolean).join(', ')}: ${a.desc}`).join('\n'), hon.length && 'Honors:\n' + hon.map(h => '- ' + h.title).join('\n'), up.length && 'Where and when:\n' + up.map(s => `- ${s.name}, ${nice(s.date)}`).join('\n')].filter(Boolean).join('\n\n'); };
+let iv = { i: 0, left: 120, on: false, url: '', err: '' }, ivT, rec;
+const ivEnd = () => { clearInterval(ivT); if (rec && rec.state !== 'inactive') rec.stop(); else if (iv.on) { iv.on = false; if (view === 'interview') draw(); } };
+const ivGo = () => { iv.on = true; iv.left = 120; iv.err = ''; draw(); const t0 = Date.now(); clearInterval(ivT); ivT = setInterval(() => { iv.left = Math.max(0, 120 - Math.floor((Date.now() - t0) / 1000)); const t = $('#ivt'); if (t) { t.textContent = `${Math.floor(iv.left / 60)}:${String(iv.left % 60).padStart(2, '0')}`; $('#ivb').style.transform = `scaleX(${iv.left / 120})`; } if (!iv.left) ivEnd(); }, 250); };
+let up = { state: '' }, jn = { step: 0 }, sg = '';
+const field = (k, l, ac = 'off') => `<div><label for="j-${k}">${l}</label><input id="j-${k}" data-j="${k}" autocomplete="${ac}" value="${esc(S.profile[k])}"></div>`;
+const stickers = () => S.dreams.map((k, i) => { const u = UNIS.find(x => x.id === k); return `<span style="background:${u.bg};--t:${[-4, 3, -2, 5, -5][i % 5]}deg">${u.n}</span>`; }).join('');
 const V = {
+  teacher(d) {
+    const L = d.letter, up = d.schools.filter(s => s.date).sort((a, b) => a.date < b.date ? -1 : 1);
+    return `<h2 class="noprint">Teacher sheet</h2><p class="lede noprint">Teachers write better letters when they have facts in front of them. Fill this in, then print it or send it. Ask at least three weeks before the deadline.</p><div class="two"><div class="stack noprint">${inp('letter.teacher', 'Teacher’s name', { ph: 'Mrs Wanjiru' })}${inp('letter.subject', 'What they teach you', { ph: 'Physics, Form 3 and 4' })}<div><label for="f-letter-moments">A moment in their class they may remember</label><textarea id="f-letter-moments" rows="3" data-b="letter.moments" placeholder="The day the practical failed and we rebuilt the circuit">${esc(L.moments)}</textarea></div><div><label for="f-letter-proud">Something you found hard and kept at</label><textarea id="f-letter-proud" rows="3" data-b="letter.proud">${esc(L.proud)}</textarea></div>${inp('letter.by', 'When you need it', { type: 'date' })}<div class="row"><button data-do="print">Print</button><a class="btn q" id="twa" target="_blank" rel="noopener" href="${esc(waLink(teacherText(d)))}">Send on WhatsApp</a><button class="q" data-do="copyteacher">Copy</button></div></div><div class="tsheet" id="tsheet">${teacherSheet(d)}</div></div>`;
+  },
+  interview() {
+    const q = INTERVIEW[iv.i], m = Math.floor(iv.left / 60), s = String(iv.left % 60).padStart(2, '0');
+    return `<h2>Interview practice</h2><p class="lede">Some universities offer a short, friendly talk with a former student. Answer aloud for two minutes, then listen to yourself once.</p><div class="two"><div class="ivcard"><p class="ivn">Question ${iv.i + 1} of ${INTERVIEW.length}</p><blockquote class="${iv.fresh ? 'swap' : ''}">${q[0]}</blockquote><div class="ivclock"><span id="ivt">${m}:${s}</span><div class="meter"><i id="ivb" style="transform:scaleX(${iv.left / 120})"></i></div></div><div class="row">${iv.on ? '<button data-do="ivstop">Stop</button>' : `<button data-do="ivrec">${iv.url ? 'Record again' : 'Record my answer'}</button><button class="q" data-do="ivtime">Timer only</button>`}<button class="q" data-do="ivnext" ${iv.on ? 'disabled' : ''}>Another question</button></div>${iv.url ? `<audio controls src="${iv.url}" style="width:100%;margin-top:18px"></audio><p class="s" style="margin-top:8px">Kept only until you leave this page. It is never uploaded.</p>` : ''}${iv.err ? `<p class="pen" style="margin-top:12px">${esc(iv.err)}</p>` : ''}</div><div><div class="panel"><h3>What they hope to hear</h3><p style="margin-top:8px">${q[1]}</p></div><div class="panel"><h3>As you listen back</h3>${li([[1, 'Did you give one real example?'], [1, 'Could a friend repeat your main point?'], [1, 'Did you stop when you had finished?']])}</div><div class="panel"><h3>Ask them something</h3><p style="margin-top:8px">What surprised you in your first month? Who did you go to when a class was hard? What do students complain about?</p></div></div></div>`;
+  },
   desk(d) {
     const n = W(d.essay.text), sup = d.schools.flatMap(s => s.prompts), used = CTX.filter(c => d.context[c[0]].trim()).length, up = d.schools.filter(s => s.date).sort((a, b) => a.date < b.date ? -1 : 1);
     const rows = [['essay', 'Essay', n ? n + ' words' : 'Not started', n > 650 ? 'Over the limit' : n >= 250 ? 'Inside 250 to 650' : 'Aim for 250 to 650 words', n >= 250 && n <= 650], ['activities', 'Activities', d.activities.length + ' of 10', 'Family duties and paid work count', d.activities.length > 0 && d.activities.every(a => a.desc.trim())], ['honors', 'Honors', d.honors.length + ' of 5', 'Strongest recognition first', d.honors.length > 0], ['context', 'Context', used + ' of 3', 'Optional. Explain what a stranger would not know', used > 0], ['schools', 'Schools', String(d.schools.length), sup.length ? `${sup.filter(p => W(p.text)).length} of ${sup.length} answers started` : 'Add each deadline and prompt', sup.length > 0 && sup.every(p => W(p.text))], ['check', 'Whole check', '', 'Reads everything together, last', false]];
-    return `<h1>${d.profile.name ? esc(d.profile.name) + '’s desk' : 'Your desk'}</h1><div class="two"><div>${!n && !d.activities.length ? '<p class="lede" style="margin:0 0 18px">Start with activities. Listing what you did reminds you what to write about.</p>' : ''}${rows.map((r, i) => `<a class="deskrow ${r[4] ? 'ok' : ''}" style="--i:${i}" href="#${r[0]}">${TICK}<b>${r[1]}</b><em>${r[2]}</em><span>${r[3]}</span></a>`).join('')}
+    return `<h1>${d.profile.name ? esc(d.profile.name) + '’s desk' : 'Your desk'}</h1>${(x => `<a class="nextup" href="#${x[2]}"><span>Do this next</span><b>${esc(x[0])}</b><em>${esc(x[1])}</em></a>`)(nextStep(d))}<div class="two"><div>${!n && !d.activities.length ? '<a class="drop small" href="#upload"><b>Already started? Upload your application</b><span>One PDF fills in every section for you.</span></a><p class="lede" style="margin:18px 0">Starting fresh? Begin with activities. Listing what you did reminds you what to write about.</p>' : ''}${rows.map((r, i) => `<a class="deskrow ${r[4] ? 'ok' : ''}" style="--i:${i}" href="#${r[0]}">${TICK}<b>${r[1]}</b><em>${r[2]}</em><span>${r[3]}</span></a>`).join('')}
+    <div class="gap"><h3>Dream universities</h3>${d.dreams.length ? `<div class="mini">${d.dreams.map(k => UNIS.find(u => u.id === k)).map(u => `<a class="lit" href="#universities" data-u="${u.id}" style="background:${u.bg}">${u.svg}<span>${u.n}</span></a>`).join('')}</div>` : '<p class="s" style="margin:8px 0 12px">Pick the places you would love to go. Their lights come on when you do.</p><a class="btn q" href="#universities">Choose universities</a>'}</div>
     <div class="gap"><h3>Deadlines</h3>${up.length ? `<div class="dl">${up.map(s => { const l = days(s.date), dn = TODO.filter(t => s.done[t[0]]).length; return `<div class="${l <= 14 ? 'soon' : ''}"><strong>${l < 0 ? '–' : l}</strong><p><b>${esc(s.name || 'Unnamed school')}</b><br><span class="s">${l < 0 ? 'Passed on' : l === 0 ? 'Today,' : l === 1 ? 'day left,' : 'days left,'} ${nice(s.date)}. ${dn} of ${TODO.length} steps done.</span></p></div>`; }).join('')}</div><button class="q gap" data-do="ics">Add deadlines to my calendar</button>` : '<p class="s" style="margin-top:8px">Add a school and its deadline shows here.</p>'}</div></div>
     <div><div class="mybook"><span class="ctitle" style="font-size:44px">Exercise book</span><div class="lab">${[['name', 'Name'], ['school', 'School'], ['major', 'Subject'], ['country', 'Country']].map(f => `<label for="${fid('profile.' + f[0])}">${f[1]}<input id="${fid('profile.' + f[0])}" data-b="profile.${f[0]}" value="${esc(d.profile[f[0]])}" placeholder="${{ name: 'Your name', school: 'Your school', major: 'What you want to study', country: '' }[f[0]]}"></label>`).join('')}<label for="f-profile-curr">System<select id="f-profile-curr" data-b="profile.curr">${CURRICULA.map(c => `<option value="${c}" ${c === d.profile.curr ? 'selected' : ''}>${c || 'Choose'}</option>`).join('')}</select></label></div><label class="check"><input type="checkbox" id="f-gap" data-b="profile.gap" style="accent-color:#d3162f" ${d.profile.gap ? 'checked' : ''}>I took or am taking a gap year</label></div></div></div>`;
   },
@@ -87,7 +145,7 @@ const V = {
   },
   schools(d) {
     return `<h2>Schools</h2><p class="lede">Copy each deadline and prompt from the school’s own page, since they change every year.</p><div class="gap">${d.schools.map((s, i) => `<div class="item ${s.id === ui.fresh ? 'enter' : ''}"><div class="row"><h3 style="margin-right:auto" data-t="schools.${i}.name">${esc(s.name || 'New school')}</h3><button class="t" data-do="del" data-k="schools" data-i="${i}">Remove</button></div><div class="cols n">${inp(`schools.${i}.name`, 'School')}${sel(`schools.${i}.round`, 'Round', ROUNDS)}${inp(`schools.${i}.date`, 'Deadline', { type: 'date' })}</div><div class="cols n" style="gap:2px 14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${TODO.map(t => `<label class="check"><input type="checkbox" id="f-${s.id}-${t[0]}" data-b="schools.${i}.done.${t[0]}" ${s.done[t[0]] ? 'checked' : ''}>${t[1]}</label>`).join('')}</div>
-    ${s.prompts.map((p, j) => { const b = `schools.${i}.prompts.${j}`, m = +p.limit || 250; return `<div class="two" style="margin-top:4px;border-top:1.5px solid var(--rule);padding-top:18px"><div><div class="stack">${inp(b + '.q', 'Prompt')}<div style="max-width:150px">${inp(b + '.limit', 'Word limit', { type: 'number' })}</div></div><div style="margin-top:14px">${sheet(b + '.text', 'Your answer', m, 1)}</div><div class="row" style="margin-top:12px"><button class="q" data-do="copy" data-p="${b}.text">Copy</button><button class="t" data-do="delp" data-i="${i}" data-j="${j}">Remove prompt</button></div></div><div data-live="sup.${i}.${j}">${supp(p, m)}</div></div>`; }).join('')}<div><button class="q" data-do="addp" data-i="${i}">Add a prompt</button></div></div>`).join('')}<button data-do="add" data-k="schools">Add a school</button></div>`;
+    ${s.prompts.map((p, j) => { const b = `schools.${i}.prompts.${j}`, m = +p.limit || 250; return `<div class="two" style="margin-top:4px;border-top:1.5px solid var(--rule);padding-top:18px"><div><div class="stack">${inp(b + '.q', 'Prompt')}<div style="max-width:150px">${inp(b + '.limit', 'Word limit', { type: 'number' })}</div></div><div style="margin-top:14px">${sheet(b + '.text', 'Your answer', m, 1)}</div><div class="row" style="margin-top:12px"><button class="q" data-do="copy" data-p="${b}.text">Copy</button><button class="t" data-do="delp" data-i="${i}" data-j="${j}">Remove prompt</button></div></div><div data-live="sup.${i}.${j}">${supp(p, m)}</div></div>`; }).join('')}<div><button class="q" data-do="addp" data-i="${i}">Add a prompt</button></div></div>`).join('')}<button data-do="add" data-k="schools">Add a school</button> <a class="btn q" href="#universities">Pick from dream universities</a></div>`;
   },
   check(d) {
     const P = parts(d), T = E.thread(P), src = [['Essay', d.essay.text], ...d.activities.map((a, i) => ['Activity ' + (i + 1), a.desc]), ...CTX.map(c => [c[1], d.context[c[0]]]), ...d.schools.flatMap(s => s.prompts.map(p => [(s.name || 'A school') + ' answer', p.text]))].filter(x => W(x[1]) > 5), rep = [];
@@ -107,12 +165,34 @@ const V = {
   settings() {
     const t = document.documentElement.dataset.theme || 'auto';
     return `<h2>Settings</h2><div class="two"><div class="stack" style="gap:30px"><div><h3>Look</h3><div class="seg" style="margin-top:10px" role="group" aria-label="Look">${[['auto', 'Match my phone'], ['light', 'Light'], ['dark', 'Dark']].map(x => `<button data-do="theme" data-t="${x[0]}" aria-pressed="${t === x[0]}">${x[1]}</button>`).join('')}</div></div>
-    <div><h3>Backup</h3><p style="margin:8px 0 12px">Your work lives only in this browser. Clearing browser data erases it, so download a copy now and then. You can also open that copy on another device.</p><div class="row"><button data-do="backup">Download a backup</button><button class="q" data-do="pick">Open a backup</button><input type="file" id="file" accept="application/json,.json" hidden></div></div>
-    <div><h3>Install</h3><p style="margin:8px 0 12px">Add Insha to your home screen. It then opens like an app and works without internet.</p><button data-do="install" ${prompter ? '' : 'hidden'}>Install Insha</button><p class="s" ${prompter ? 'hidden' : ''}>On iPhone, open the Share menu in Safari and choose Add to Home Screen. On Android, open the browser menu and choose Install or Add to Home screen.</p></div>
+    <div><h3>Account</h3>${Account.user ? `<p style="margin:8px 0 12px">Signed in as <b>${esc(Account.user.email)}</b>. Your book is saved to your account.</p><button class="q" data-do="signout">Sign out</button><p class="s" style="margin-top:8px">Signing out clears your work from this device, which is safer on a shared computer.</p>` : `<p style="margin:8px 0 12px">${Account.on ? 'Sign in to keep your book safe and open it anywhere.' : 'Accounts are not connected in this preview.'}</p><div class="row"><a class="btn" href="#join">Sign up</a><a class="btn q" href="#signin">Sign in</a></div>`}</div>
+    <div><h3>Backup</h3><p style="margin:8px 0 12px">${Account.user ? 'Your account keeps a copy. You can also keep your own.' : 'Your work lives only in this browser. Clearing browser data erases it, so download a copy now and then.'} You can also open that copy on another device.</p><div class="row"><button data-do="backup">Download a backup</button><button class="q" data-do="pick">Open a backup</button><input type="file" id="file" accept="application/json,.json" hidden></div></div>
+    <div><h3>Install</h3><p style="margin:8px 0 12px">Add EssayWing to your home screen. It then opens like an app and works without internet.</p><button data-do="install" ${prompter ? '' : 'hidden'}>Install EssayWing</button><p class="s" ${prompter ? 'hidden' : ''}>On iPhone, open the Share menu in Safari and choose Add to Home Screen. On Android, open the browser menu and choose Install or Add to Home screen.</p></div>
     <div><h3>Delete</h3><p style="margin:8px 0 12px">Removes your essay, lists and notes from this device.</p><button class="q" data-do="wipe">Delete everything</button></div></div>
     <div class="panel"><h3>Suggestions collected here</h3>${S.suggestions.length ? `<ol style="padding-left:20px;margin:12px 0">${S.suggestions.map(s => `<li style="margin-bottom:8px"><b>${esc(s.where)}.</b> ${esc(s.text)}</li>`).join('')}</ol><div class="row"><a class="btn" id="wa" target="_blank" rel="noopener" href="${esc(waLink(sugText()))}">Send on WhatsApp</a><button class="q" data-do="copysug">Copy</button><button class="t" data-do="clearsug">Clear</button></div>` : '<p style="margin-top:8px">Press “Suggest a change” on any page. Your notes gather here, then you send them all at once.</p>'}</div></div>`;
   },
-  more() { return `<h2>More</h2><div class="more">${[['honors', 'Honors', 'Up to five, strongest first'], ['context', 'Context', 'Explain your school, a hard season or a gap year'], ['check', 'Whole check', 'Limits, repeats and your thread'], ['examples', 'Examples', 'Before and after, plus words you will meet'], ['settings', 'Settings', 'Backup, install, look and suggestions'], ['home', 'About Insha', 'How it marks, passes and questions']].map(x => `<a href="#${x[0]}">${x[1]}<span>${x[2]}</span></a>`).join('')}</div>`; },
+  upload(d) {
+    if (up.state === 'reading') return `<h2>Reading your application</h2><p class="lede" id="upmsg">Opening the file…</p><div class="scan" id="scan"></div>`;
+    if (up.state === 'found') {
+      const F = up.found, x = [['essay', 'Personal essay', F.essay], ['activities', 'Activities', F.activities.length], ['honors', 'Honors', F.honors.length], ['context', 'Context', CTX.some(c => F.context[c[0]])], ['schools', 'Schools and answers', F.schools.length]].filter(k => k[2]), miss = [['Personal essay', F.essay], ['Activities', F.activities.length], ['Honors', F.honors.length], ['Context', CTX.some(c => F.context[c[0]])]].filter(k => !k[1]).map(k => k[0].toLowerCase());
+      const body = { essay: () => `<textarea class="sheet sm" id="up-essay" aria-label="Essay found in the PDF">${esc(F.essay)}</textarea><p class="s">${W(F.essay)} words${F.prompt != null ? '. Prompt: ' + PROMPTS[F.prompt].toLowerCase() : ''}. Fix anything that looks wrong before you save.</p>`, activities: () => `<ol class="found">${F.activities.map(a => `<li><b>${esc(a.role || a.kind)}</b>${a.org ? ', ' + esc(a.org) : ''}<br>${esc(a.desc)}<br><span class="s">${esc(a.kind)}. Grades ${esc(a.grades || 'not found')}. ${a.hrs ? esc(a.hrs) + ' hours a week, ' + esc(a.wks) + ' weeks a year' : 'Hours not found'}</span></li>`).join('')}</ol>`, honors: () => `<ol class="found">${F.honors.map(h => `<li><b>${esc(h.title)}</b><br><span class="s">${esc(h.level)}. Grades ${esc(h.grades || 'not found')}</span></li>`).join('')}</ol>`, context: () => CTX.filter(c => F.context[c[0]]).map(c => `<p style="margin-top:10px"><b>${c[1]}.</b> ${esc(F.context[c[0]])}</p>`).join(''), schools: () => `<ul class="found">${F.schools.map(s => `<li><b>${esc(s.name)}</b>${s.prompts.map(p => `<br><span class="s">${esc(p.q)}</span><br>${esc(p.text)}`).join('')}</li>`).join('')}</ul>` };
+      return `<h2>${x.length ? 'Here is what I found' : 'I could not sort this file'}</h2><p class="lede">${x.length ? 'Check each part, untick what you do not want, then put it in your book.' : 'The text is below. Copy the parts you need into the right sections.'}</p>${demo ? '<p class="pen gap">You are looking at the sample student. Saving will open your own book.</p>' : ''}<div class="gap">${x.map((k, i) => `<div class="item enter" style="animation-delay:${i * 90}ms;animation-fill-mode:both"><label class="check" style="font-size:21px;font-weight:700"><input type="checkbox" id="take-${k[0]}" checked>${k[1]}${typeof k[2] === 'number' ? ` (${k[2]})` : ''}</label><div>${body[k[0]]()}</div></div>`).join('')}</div>${F.other ? `<details><summary>Text I could not place</summary><div style="white-space:pre-wrap">${esc(F.other)}</div></details>` : ''}${x.length && miss.length ? `<p class="s gap">Not found in this file: ${miss.join(', ')}.</p>` : ''}<div class="row gap">${x.length ? '<button data-do="takeup">Put this in my book</button>' : ''}<button class="q" data-do="again">Try another file</button></div>`;
+    }
+    return `<h2>Upload your application</h2><p class="lede">Save your Common App preview as a PDF, or use a PDF of just your essay. EssayWing sorts it into sections for you.</p>${up.err ? `<p class="pen gap" role="alert"><b>${esc(up.err)}</b></p>` : ''}<label class="drop" id="drop" for="pdf"><svg viewBox="0 0 120 130" aria-hidden="true"><path class="sheetup" d="M30 8h44l18 18v66H30z" fill="#fff" stroke="#1f3cc0" stroke-width="3"/><path class="sheetup" d="M74 8v18h18M42 42h38M42 54h38M42 66h24" fill="none" stroke="#1f3cc0" stroke-width="3"/><path d="M12 70h96v52H12z" fill="#3454e0"/><path d="M12 70h96v8H12z" fill="#152a8f"/><path d="M44 92h32v14H44z" fill="#fff"/></svg><b>Drop your PDF here</b><span>or tap to choose a file</span></label><input type="file" id="pdf" accept="application/pdf,.pdf" class="vh"><div class="two"><div><h3>No PDF? Paste the text</h3><textarea id="ptxt" rows="5" style="margin-top:10px" placeholder="Paste your essay, or a whole application copied from Common App"></textarea><button class="q" style="margin-top:12px" data-do="paste">Sort this text</button></div><div class="panel"><h3>Your file stays with you</h3><p style="margin-top:8px">The PDF opens inside this browser and is not sent anywhere. EssayWing skips your address, birthday, family and citizenship pages, and does not keep the file.</p></div></div>`;
+  },
+  join(d) {
+    const st = jn.step, N = ['Who is writing?', 'What are you aiming for?', 'Where do you dream of going?', 'Keep your book safe'], pr = S.profile;
+    const cov = `<div class="joinbook"><div class="mybook"><span class="ctitle">Exercise book</span><div class="lab big2">${[['Name', pr.name], ['School', pr.school], ['Subject', pr.major], ['System', pr.curr]].map((x, i) => `<span>${x[0]} <b data-w="${['name', 'school', 'major', 'curr'][i]}">${esc(x[1])}</b></span>`).join('')}</div><div class="stick" id="stick">${stickers()}</div></div></div>`;
+    const f = [() => `${field('name', 'Your first name', 'given-name')}${field('school', 'Your school', 'organization')}${field('country', 'Country', 'country-name')}`,
+      () => `<div><label for="j-curr">School system</label><select id="j-curr" data-j="curr">${CURRICULA.map(c => `<option value="${c}" ${c === pr.curr ? 'selected' : ''}>${c || 'Choose'}</option>`).join('')}</select></div>${field('major', 'What you want to study')}<label class="check"><input type="checkbox" id="j-gap" data-j="gap" ${pr.gap ? 'checked' : ''}>I took or am taking a gap year</label>`,
+      () => `<div class="picks">${UNIS.map(u => `<button type="button" class="upick ${S.dreams.includes(u.id) ? 'lit' : ''}" aria-pressed="${S.dreams.includes(u.id)}" data-do="dream" data-u="${u.id}">${u.svg}<span>${u.n}</span></button>`).join('')}</div><p class="s">You can add any other university later.</p>`,
+      () => Account.on ? `<div><label for="j-mail">Email</label><input id="j-mail" type="email" autocomplete="email" required></div><div><label for="j-pass">Password, 10 characters or more</label><input id="j-pass" type="password" autocomplete="new-password" minlength="10" required></div><label class="check"><input type="checkbox" id="j-age" required>I am 18 or older</label><p class="pen" id="jerr" role="alert"></p>` : `<div aria-hidden="true" class="ghost"><label>Email</label><input disabled placeholder="you@example.com" id="g1"><label style="margin-top:12px">Password</label><input disabled placeholder="At least 10 characters" id="g2"></div><p><b>Email accounts are not switched on in this preview,</b> so there is nothing to fill in here. Your book is saved in this browser. When accounts open, you can move it across.</p>`][st]();
+    return `<div class="join">${cov}<form id="jform" novalidate><div class="dots" aria-label="Step ${st + 1} of 4">${N.map((_, i) => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div><h2>${N[st]}</h2><div class="stack">${f}</div><div class="row"><button type="submit" id="jgo">${st < 3 ? 'Next' : Account.on ? 'Create my account' : 'Open my book'}</button>${st ? '<button type="button" class="q" data-do="jback">Back</button>' : ''}${st === 2 && !S.dreams.length ? '' : ''}</div><p class="s">${st ? '' : `Already have a book? <a href="#signin">Sign in</a>`}</p></form></div>`;
+  },
+  signin() {
+    if (sg === 'new') return `<div class="narrow"><h2>Choose a new password</h2><form id="nform" class="stack gap" novalidate><div><label for="n-pass">New password, 10 characters or more</label><input id="n-pass" type="password" autocomplete="new-password"></div><p class="pen" id="jerr" role="alert"></p><button>Save password</button></form></div>`;
+    return `<div class="narrow"><h2>Welcome back</h2>${Account.on ? `<form id="sform" class="stack gap" novalidate><div><label for="s-mail">Email</label><input id="s-mail" type="email" autocomplete="email"></div><div><label for="s-pass">Password</label><input id="s-pass" type="password" autocomplete="current-password"></div><p class="pen" id="jerr" role="alert"></p><div class="row"><button>Sign in</button><button type="button" class="t" data-do="forgot">I forgot my password</button></div></form>` : `<p class="lede">Email accounts are not switched on in this preview. There are two ways back to your work today.</p><div class="stack gap"><div class="panel"><h3>${S.profile.name ? esc(S.profile.name) + '’s book is on this device' : 'Same phone or computer'}</h3><p style="margin:8px 0 14px">Your work is waiting in this browser.</p><a class="btn" href="#desk">Open my desk</a></div><div class="panel"><h3>Another phone or computer</h3><p style="margin:8px 0 14px">Download a backup there, under Settings, then open that file here.</p><button class="q" data-do="pick">Open a backup</button><input type="file" id="file" accept="application/json,.json" hidden></div></div>`}<p class="gap">New here? <a href="#join">Make your book</a></p></div>`;
+  },
   read() {
     const r = reading; if (!r) return '<h2>This reading link did not open</h2><p class="lede">It may have been cut short when it was sent. Ask for it again, and copy the whole link.</p>';
     const Q = E.sentences(r.text); let o = '', p = 0; Q.forEach((q, i) => { const n = r.items[i]; o += esc(r.text.slice(p, q.s)) + `<button class="sent ${n ? 'has' : ''}" data-do="sent" data-i="${i}">${esc(q.t)}</button>${n ? `<span class="in">${esc(n)}</span>` : ''}`; p = q.e; });
@@ -140,29 +220,37 @@ const P = {
 };
 
 /* ---------- drawing and page turns ---------- */
-const TABS = [['desk', 'Desk'], ['essay', 'Essay'], ['activities', 'Activities'], ['schools', 'Schools'], ['more', 'More']];
 function draw() {
   const y = scrollY, a = document.activeElement, f = a?.id && $('#view').contains(a) ? a.id : null, p = f && a.selectionStart, app = view !== 'home', d = D();
-  $('#home').hidden = app; $('#app').hidden = !app; $('#tabs').hidden = !app || view === 'read'; document.body.classList.toggle('inapp', app && view !== 'read'); $('#suggest').hidden = view === 'read';
-  $('#deskbtn').hidden = app; $('#topnav').hidden = app; $('#side').hidden = view === 'read';
-  if (!app) return;
-  const c = { activities: d.activities.length || '', honors: d.honors.length || '', schools: d.schools.length || '' };
-  $('#side').innerHTML = view === 'read' ? '' : VIEWS.map(v => `<a href="#${v[0]}" ${v[0] === view ? 'aria-current="page"' : ''}>${svg(v[0])}${v[1]}<b>${c[v[0]] || ''}</b></a>`).join('');
-  const tab = TABS.some(t => t[0] === view) ? view : 'more';
-  $('#tabs').innerHTML = TABS.map(v => `<a href="#${v[0]}" ${v[0] === tab ? 'aria-current="page"' : ''}>${svg(v[0])}${v[1]}</a>`).join('');
-  $('#bar').hidden = view === 'read';
+  $('#home').hidden = app; $('#app').hidden = !app; const bare = BARE.includes(view); document.body.classList.toggle('inapp', app && !bare); document.body.classList.toggle('bare', bare); header(); $('#suggest').hidden = view === 'read';
+  
+  if (!app) { lightUnis(); dispatchEvent(new Event('resize')); return; }
+  $('#bar').hidden = bare;
   $('#barx').innerHTML = demo ? '<button data-do="mine">Start my own</button>' : '<button class="q" data-do="sample">See a sample</button>';
-  status(demo ? 'Invented sample. Not saved.' : canSave ? (timer ? 'Saving…' : 'Saved on this device') : 'This browser is not letting the site save. Download a backup in Settings.');
-  $('#view').innerHTML = V[view](d); $$('.sheet').forEach(grow); if (y !== scrollY) scrollTo({ top: y, behavior: 'instant' });
+  status(demo ? 'Invented sample. Not saved.' : canSave ? (timer ? 'Saving…' : savedText()) : 'This browser is not letting the site save. Download a backup in Settings.');
+  $('#view').innerHTML = V[view](d) + onward(); $$('.sheet').forEach(grow); if (y !== scrollY) scrollTo({ top: y, behavior: 'instant' });
   const e = f && document.getElementById(f); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(p, p); } catch (_) {} }
   ui.fresh = null; ui.exn = null;
 }
+const label = k => VIEWS.find(v => v[0] === k)[1];
+const onward = () => { const i = FLOW.indexOf(view); return i < 1 ? '' : `<nav class="onward" aria-label="Continue"><a href="#${FLOW[i - 1]}"><span>Back to</span>${label(FLOW[i - 1])}</a>${FLOW[i + 1] ? `<a href="#${FLOW[i + 1]}"><span>Next</span>${label(FLOW[i + 1])}</a>` : '<a href="#teacher"><span>Next</span>Teacher sheet</a>'}</nav>`; };
+/* the one menu */
+const menu = $('#menu'), menubtn = $('#menubtn');
+function menuDraw() {
+  const d = D(), n = W(d.essay.text), note = { essay: n ? n + ' words' : '', activities: d.activities.length ? d.activities.length + ' of 10' : '', honors: d.honors.length ? d.honors.length + ' of 5' : '', schools: d.schools.length || '' };
+  const row = (h, t, k) => `<a href="#${h}" ${view === h ? 'aria-current="page"' : ''}>${ICON[k || h] ? svg(k || h) : ''}<span>${t}</span>${note[h] ? `<em>${note[h]}</em>` : ''}</a>`;
+  $('#menuin').innerHTML = `<div class="mgroup"><h2>My book</h2>${['desk', 'activities', 'honors', 'essay', 'context', 'schools', 'check'].map(k => row(k, label(k))).join('')}</div><div><div class="mgroup"><h2>Tools</h2>${['upload', 'teacher', 'interview', 'examples', 'settings'].map(k => row(k, label(k))).join('')}</div><div class="mgroup"><h2>About EssayWing</h2>${[['home', 'Front page'], ['universities', 'Dream universities'], ['how', 'How it marks'], ['passes', 'Passes'], ['questions', 'Questions']].map(k => row(...k)).join('')}</div></div><div class="mfoot">${Account.user ? '<button class="line" data-do="signout">Sign out</button>' : S.profile.name ? '<a class="btn line" href="#signin">Sign in</a>' : '<a class="btn white" href="#join">Sign up</a><a class="btn line" href="#signin">Sign in</a>'}<button class="line" data-do="suggest">Suggest a change</button></div>`;
+}
+const menuOpen = () => { menuDraw(); menu.showModal(); menubtn.setAttribute('aria-expanded', 'true'); };
+menubtn.onclick = menuOpen; $('#menux').onclick = () => menu.close(); menu.addEventListener('close', () => menubtn.setAttribute('aria-expanded', 'false'));
+menu.addEventListener('click', e => { if (e.target === menu || e.target.closest('a,[data-do]')) menu.close(); });
+function header() { const has = !!(S.profile.name || !empty(S) || Account.user), app = view !== 'home', b = $('#deskbtn'); b.hidden = app && view !== 'read' && !BARE.includes(view) || view === 'join' || view === 'signin'; b.textContent = has ? 'My desk' : 'Sign up'; b.href = has ? '#desk' : '#join'; const h = $('#herogo'); h.textContent = has ? 'Open my desk' : 'Make my book'; h.href = has ? '#desk' : '#join'; }
 let turning = null;
 function go(next, id) {
-  const from = view, back = ORDER.indexOf(next) < ORDER.indexOf(from), R = document.documentElement; hush(); document.body.classList.remove('focus'); ui.mark = -1;
+  const from = view, back = ORDER.indexOf(next) < ORDER.indexOf(from), R = document.documentElement; hush(); if (from === 'interview' && next !== from) { ivEnd(); if (iv.url) URL.revokeObjectURL(iv.url); iv.url = ''; } if (menu.open) menu.close(); document.body.classList.remove('focus'); ui.mark = -1;
   const run = () => { view = next; draw(); if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' }); };
   if (from === next) { if (id) document.getElementById(id)?.scrollIntoView(); else draw(); return; }
-  if (!document.startViewTransition || calm.matches || from === 'home' || next === 'home' || document.hidden) { run(); return; }
+  if (!document.startViewTransition || calm.matches ||  document.hidden) { run(); return; }
   R.style.setProperty('--oy', -scrollY + 'px'); R.classList.toggle('back', back);
   try { turning?.skipTransition(); const t = turning = document.startViewTransition(run); t.finished.catch(() => {}).finally(() => { if (turning === t) { turning = null; R.classList.remove('back'); } }); t.ready.catch(() => {}); } catch (e) { run(); }
 }
@@ -170,7 +258,11 @@ async function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('read=')) { const r = obj(await unpack(h.slice(5))), t = str(r.t, 60000); reading = t ? { from: str(r.f, 60) || 'A student', prompt: +r.p | 0, text: t, items: {}, all: '', by: '' } : null; go('read'); return; }
   if (h.startsWith('notes=')) { const n = note(await unpack(h.slice(6))); history.replaceState(null, '', '#essay'); if (n) { n.at = n.at || stamp(); demo = null; const i = S.essay.notes.findIndex(x => x.from === n.from && JSON.stringify(x.items) === JSON.stringify(n.items) && x.all === n.all); if (i < 0) { S.essay.notes.unshift(n); S.essay.notes = S.essay.notes.slice(0, 20); ui.note = 0; touch(); } else ui.note = i; ui.tab = 'notes'; } go('essay'); toast(n ? `Notes from ${n.from} are on your essay` : 'That link was cut short. Ask for it again.'); return; }
-  if (V[h] && h !== 'read') go(h); else go('home', ['how', 'passes', 'questions'].includes(h) ? h : null);
+  if (/(^|&)access_token=/.test(h)) { history.replaceState(null, '', '#desk'); try { const t = await Account.fromLink(h); if (t) { await sync(); if (t === 'recovery') { sg = 'new'; go('signin'); } else { go('desk'); toast('Your email is confirmed. Welcome.'); } return; } } catch (e) { toast(e.say || 'That link did not work.'); } go('signin'); return; }
+  if (/(^|&)error(_code)?=/.test(h)) { history.replaceState(null, '', '#signin'); go('signin'); toast('That link has expired. Ask for a new one.'); return; }
+  if (h === 'join' || h === 'signin') { demo = null; sg = ''; } if (h === 'upload' && up.state !== 'reading' && view !== 'upload') up = { state: '' };
+  $('#toast').hidden = true; if (h === 'more') { history.replaceState(null, '', '#desk'); go('desk'); menuOpen(); return; }
+  if (V[h] && h !== 'read') go(h); else go('home', ['how', 'passes', 'questions', 'universities'].includes(h) ? h : null);
 }
 addEventListener('hashchange', route);
 document.fonts?.ready.then(() => $$('.sheet').forEach(grow)); let rw = innerWidth; addEventListener('resize', () => { if (rw !== innerWidth) { rw = innerWidth; $$('.sheet').forEach(grow); } });
@@ -179,16 +271,59 @@ document.fonts?.ready.then(() => $$('.sheet').forEach(grow)); let rw = innerWidt
 let lateSigns;
 $('#view').addEventListener('input', e => {
   const t = e.target; if (t.id === 'r-all') { reading.all = t.value; return; } if (t.id === 'r-by') { reading.by = t.value; return; }
+  if (t.id === 'up-essay') { up.found.essay = t.value; grow(t); return; }
+  if (t.dataset.j) { const k = t.dataset.j; S.profile[k] = t.type === 'checkbox' ? t.checked : t.value.slice(0, 120); const w = document.querySelector(`[data-w=${k}]`); if (w) w.textContent = S.profile[k]; touch(); return; }
   const p = t.dataset.b; if (!p) return; const d = D(); put(d, p, t.type === 'checkbox' ? t.checked : 'n' in t.dataset ? +t.value : t.value);
   if (t.classList.contains('sheet')) grow(t);
   $$('[data-c]').forEach(c => { if (c.dataset.c === p) c.outerHTML = cnt(p, +c.dataset.m, c.dataset.u, t.value); });
   $$('[data-t]').forEach(c => { if (c.dataset.t === p) c.textContent = t.value || 'Untitled'; });
   $$('[data-live]').forEach(l => { const k = l.dataset.live.split('.'); l.innerHTML = k[0] === 'act' ? li(E.activity(d.activities[k[1]])) : k[0] === 'honors' ? li(honorNote(d.honors)) : k[0] === 'ctx' ? li(E.short(d.context[k[1]], CTX.find(c => c[0] === k[1])[2])) : supp(d.schools[k[1]].prompts[k[2]], +d.schools[k[1]].prompts[k[2]].limit || 250); });
   if (p === 'essay.text' && ui.tab === 'signs') { if (demo) d.essay.review = null; clearTimeout(lateSigns); lateSigns = setTimeout(() => { if (view === 'essay' && ui.tab === 'signs' && $('#pane')) $('#pane').innerHTML = P.signs(D()); }, 450); }
+  if (p.startsWith('letter.')) { $('#tsheet').innerHTML = teacherSheet(d); $('#twa').href = waLink(teacherText(d)); }
   touch();
 });
-$('#view').addEventListener('change', e => { if (e.target.id === 'file') return openBackup(e.target.files[0]); if (/\.limit$/.test(e.target.dataset.b || '')) draw(); });
+$('#view').addEventListener('change', e => { if (e.target.id === 'file') return openBackup(e.target.files[0]); if (e.target.id === 'pdf') return readPdf(e.target.files[0]); if (/\.limit$/.test(e.target.dataset.b || '')) draw(); });
 $('#view').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('mark')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- sign up, sign in ---------- */
+const wrong = t => { const e = $('#jerr'); if (e) e.textContent = t; }, mailOk = v => /^\S+@\S+\.\S+$/.test(v);
+$('#view').addEventListener('submit', async e => {
+  e.preventDefault(); const F = e.target.id, btn = e.target.querySelector('button:not([type=button])');
+  const busy = async f => { btn.disabled = true; wrong(''); try { await f(); } catch (x) { wrong(x.say || 'Something went wrong. Try again.'); } btn.disabled = false; };
+  if (F === 'jform') {
+    if (jn.step === 0 && !S.profile.name.trim()) { toast('Write your first name on the cover first'); $('#j-name').focus(); return; }
+    if (jn.step < 3) { jn.step++; turn(() => { draw(); scrollTo({ top: 0, behavior: 'instant' }); }); return; }
+    if (!Account.on) return opened();
+    const m = $('#j-mail').value.trim(), p = $('#j-pass').value; if (!mailOk(m)) return wrong('Check the email address.'); if (p.length < 10) return wrong('Use at least 10 characters.'); if (!$('#j-age').checked) return wrong('This test version is for people aged 18 and over.');
+    return busy(async () => { if (await Account.signUp(m, p) === 'in') { await sync(); opened(); } else { $('#jform').innerHTML = `<h2>Check your email</h2><p class="lede">We sent a link to <b>${esc(m)}</b>. Open it to finish. Your work is safe on this device until then.</p><div><a class="btn" href="#desk">Go to my desk</a></div>`; } });
+  }
+  if (F === 'sform') { const m = $('#s-mail').value.trim(), p = $('#s-pass').value; if (!mailOk(m) || !p) return wrong('Enter your email and password.'); return busy(async () => { await Account.signIn(m, p); await sync(); location.hash = 'desk'; toast('Signed in'); }); }
+  if (F === 'nform') { const p = $('#n-pass').value; if (p.length < 10) return wrong('Use at least 10 characters.'); return busy(async () => { await Account.newPassword(p); sg = ''; location.hash = 'desk'; go('desk'); toast('Password changed'); }); }
+});
+function opened() { save(); jn.step = 0; const b = $('.joinbook'); b?.classList.add('stamp'); setTimeout(() => { location.hash = 'desk'; toast(`Welcome, ${S.profile.name || 'writer'}`); }, calm.matches ? 0 : 1100); }
+function turn(f) { if (!document.startViewTransition || calm.matches) return f(); document.documentElement.style.setProperty('--oy', -scrollY + 'px'); document.startViewTransition(f).finished.catch(() => {}); }
+
+/* ---------- upload ---------- */
+async function readPdf(f) {
+  if (!f) return; const fail = m => { up = { state: '', err: m }; draw(); };
+  if (!/pdf$/i.test(f.type) && !/\.pdf$/i.test(f.name)) return fail('That is not a PDF. In Common App, open the preview, choose Print, then Save as PDF.');
+  if (f.size > 30e6) return fail('That file is over 30 MB. Save only the application pages and try again.');
+  up = { state: 'reading' }; draw();
+  try {
+    const t0 = Date.now(), o = await Importer.open(await f.arrayBuffer(), async (i, n, c) => { const m = $('#upmsg'), s = $('#scan'); if (m) m.textContent = `Page ${i} of ${n}`; if (c && s) { c.style.setProperty('--i', i); s.append(c); } if (!calm.matches && i <= 8) await new Promise(r => setTimeout(r, 160)); });
+    if (o.chars < 60) return fail('This PDF holds pictures of pages, not text, so there is nothing to read. Save it again from Common App using Print, or paste the text below.');
+    const w = 1100 - (Date.now() - t0); if (w > 0 && !calm.matches) await new Promise(r => setTimeout(r, w)); up = { state: 'found', found: o }; draw();
+  } catch (e) { fail(e?.name === 'PasswordException' ? 'This PDF is locked with a password. Open it, print it to a new PDF, and upload that one.' : e?.name === 'InvalidPDFException' ? 'This file is damaged or is not really a PDF.' : 'The file could not be read. Check your connection once and try again, or paste the text below.'); }
+}
+function takeUp() {
+  const F = up.found, on = k => $('#take-' + k)?.checked, old = clone(S); if (!['essay', 'activities', 'honors', 'context', 'schools'].some(on)) return toast('Tick at least one part'); demo = null; const x = clone(S);
+  if (on('essay')) { if (x.essay.text.trim() && x.essay.text !== F.essay) x.essay.versions.unshift({ at: 'Before upload, ' + stamp(), text: x.essay.text }); x.essay.text = F.essay; if (F.prompt != null) x.essay.prompt = F.prompt; }
+  if (on('activities')) x.activities = F.activities; if (on('honors')) x.honors = F.honors; if (on('context')) for (const k in F.context) if (F.context[k]) x.context[k] = F.context[k];
+  if (on('schools')) for (const s of F.schools) { const h = x.schools.find(q => q.name.toLowerCase() === s.name.toLowerCase()), P = s.prompts.map(p => ({ ...p, limit: Math.max(50, Math.ceil(W(p.text) / 50) * 50) })); if (h) h.prompts = P.length ? P : h.prompts; else x.schools.push({ name: s.name, prompts: P }); }
+  if (F.name && !x.profile.name) x.profile.name = F.name; S = tidy(x); up = { state: '' }; save(); location.hash = 'check'; toast('Your book is filled in', 'Undo', () => { S = old; save(); draw(); });
+}
+$('#view').addEventListener('dragover', e => { if ($('#drop')) { e.preventDefault(); $('#drop').classList.add('over'); } }); $('#view').addEventListener('dragleave', () => $('#drop')?.classList.remove('over'));
+$('#view').addEventListener('drop', e => { if ($('#drop')) { e.preventDefault(); readPdf(e.dataTransfer.files[0]); } });
 
 /* ---------- links that carry an essay inside them ---------- */
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -212,9 +347,9 @@ const copy = async t => { try { await navigator.clipboard.writeText(t); toast('C
 const download = (name, type, text) => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); };
 const everything = d => [`PERSONAL ESSAY\n${d.essay.text}`, 'ACTIVITIES\n' + d.activities.map((a, i) => `${i + 1}. [${a.kind}] ${a.role}, ${a.org}\n${a.desc}\nGrades ${a.grades}; ${a.hrs} hr/wk, ${a.wks} wk/yr`).join('\n\n'), 'HONORS\n' + d.honors.map((h, i) => `${i + 1}. ${h.title} (${h.level}, grades ${h.grades})`).join('\n'), ...CTX.map(c => c[1].toUpperCase() + '\n' + (d.context[c[0]] || '(empty)')), ...d.schools.flatMap(s => s.prompts.map(p => `SUPPLEMENT, ${s.name}\nPrompt: ${p.q} (${p.limit} words)\n${p.text}`))].join('\n\n---\n\n');
 const aiText = d => `Act as an experienced holistic college admissions reader who knows East African schools (8-4-4, CBC, KCSE, IGCSE, A-Level).\n\nReview the application below. Rules:\n1. Do not write or rewrite any sentence for me. Point, question and explain only.\n2. Quote short phrases from my draft when you praise or criticise.\n3. Score the essay 0 to 5 on: ${DIM.map(x => `${x[1]} (${x[2]}%)`).join(', ')}. Then give the weighted total.\n4. List my 3 strongest points and the 3 changes that would help most, in order.\n5. Check whether a reader outside my country would understand my school system and circumstances.\n6. Say what thread connects the parts, and point out anything I told twice.\n7. Do not predict admission.\n\nAbout me: ${d.profile.country || 'country not given'}, ${d.profile.curr || 'curriculum not given'}, wants to study ${d.profile.major || 'undecided'}${d.profile.gap ? ', took a gap year' : ''}.\n\n${everything(d)}`;
-const sugText = () => 'Suggestions for Insha:\n' + S.suggestions.map((s, i) => `${i + 1}. ${s.where}: ${s.text}`).join('\n');
+const sugText = () => 'Suggestions for EssayWing:\n' + S.suggestions.map((s, i) => `${i + 1}. ${s.where}: ${s.text}`).join('\n');
 function hush() { try { speechSynthesis.cancel(); } catch (e) {} const b = $('#speakb'); if (b) b.textContent = 'Read aloud'; }
-function openBackup(f) { if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || !j.essay || !j.profile) throw 0; const old = S; S = tidy(j); demo = null; save(); draw(); toast('Backup opened', 'Undo', () => { S = old; save(); draw(); }); }).catch(() => toast('That file is not an Insha backup.')); }
+function openBackup(f) { if (!f) return; f.text().then(t => { const j = JSON.parse(t); if (!j || !j.essay || !j.profile) throw 0; const old = S; S = tidy(j); demo = null; save(); draw(); toast('Backup opened', 'Undo', () => { S = old; save(); draw(); }); }).catch(() => toast('That file is not an EssayWing backup.')); }
 const make = { activities: () => ({ id: uid(), kind: 'Academic', role: '', org: '', desc: '', grades: '', hrs: '', wks: '' }), honors: () => ({ id: uid(), title: '', level: 'School', grades: '' }), schools: () => ({ id: uid(), name: '', round: ROUNDS[0], date: '', done: {}, prompts: [] }) };
 let prompter = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompter = e; if (view === 'settings') draw(); });
 let armed = 0;
@@ -239,15 +374,52 @@ const A = {
   async sendback() { const r = reading, items = Object.entries(r.items).map(([i, n]) => ({ i: +i, n })); if (!items.length && !r.all.trim()) return toast('Leave at least one note first'); const link = base() + '#notes=' + await pack({ from: r.by.trim() || 'A reader', at: stamp(), all: r.all.trim(), text: r.text, items }); sharebox('Send your notes back', `When ${esc(r.from)} opens this link on the device they write on, your notes appear beside the essay.`, 'I have read your essay. Open this to see my notes:', link); },
   ex(b) { ui.ex[b.dataset.i] = !!b.dataset.v; ui.exn = +b.dataset.i; draw(); },
   theme(b) { const t = b.dataset.t, R = document.documentElement; if (t === 'auto') delete R.dataset.theme; else R.dataset.theme = t; try { t === 'auto' ? localStorage.removeItem('insha-theme') : localStorage.setItem('insha-theme', t); } catch (e) {} draw(); },
-  backup() { download('insha-backup.json', 'application/json', JSON.stringify(D(), null, 1)); }, pick() { $('#file').click(); },
-  ics() { const z = s => String(s).replace(/\D/g, ''), t = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' '), now = new Date().toISOString().replace(/[-:]|\.\d+/g, ''); const L = D().schools.filter(s => s.date); download('insha-deadlines.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Insha//EN', ...L.flatMap(s => ['BEGIN:VEVENT', `UID:${s.id}@insha`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${z(s.date)}`, `SUMMARY:${t(s.name || 'College')} deadline (${t(s.round)})`, ...['P7D', 'P1D'].flatMap(k => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Application deadline', `TRIGGER:-${k}`, 'END:VALARM']), 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n')); toast('Calendar file downloaded. Open it to add the dates.'); },
+  backup() { download('essaywing-backup.json', 'application/json', JSON.stringify(D(), null, 1)); }, pick() { $('#file').click(); },
+  ics() { const z = s => String(s).replace(/\D/g, ''), t = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, ' '), now = new Date().toISOString().replace(/[-:]|\.\d+/g, ''); const L = D().schools.filter(s => s.date); download('essaywing-deadlines.ics', 'text/calendar', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//EssayWing//EN', ...L.flatMap(s => ['BEGIN:VEVENT', `UID:${s.id}@insha`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${z(s.date)}`, `SUMMARY:${t(s.name || 'College')} deadline (${t(s.round)})`, ...['P7D', 'P1D'].flatMap(k => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Application deadline', `TRIGGER:-${k}`, 'END:VALARM']), 'END:VEVENT']), 'END:VCALENDAR'].join('\r\n')); toast('Calendar file downloaded. Open it to add the dates.'); },
   async install() { if (!prompter) return; prompter.prompt(); await prompter.userChoice; prompter = null; draw(); },
   wipe(b) { if (Date.now() - armed > 5000) { armed = Date.now(); b.textContent = 'Press again to delete it all'; return; } armed = 0; const old = S; S = blank(); S.suggestions = old.suggestions; demo = null; save(); draw(); toast('Everything deleted', 'Undo', () => { S = old; save(); draw(); }); },
-  suggest() { const w = view === 'home' ? 'Front page' : (VIEWS.find(v => v[0] === view) || [0, 'More'])[1]; dialog(`<h2 id="dlgt">Suggest a change</h2><div class="stack"><p>What should be different on “${w}”?</p><textarea id="sg" rows="4" aria-label="Your suggestion"></textarea><div class="row"><button id="sgs">Add suggestion</button><button class="t" data-do="close">Cancel</button></div>${S.suggestions.length ? `<p class="s">${S.suggestions.length} waiting in Settings. Send them together when you are done.</p>` : ''}</div>`); $('#sg').focus(); $('#sgs').onclick = () => { const t = $('#sg').value.trim(); if (!t) return; S.suggestions.push({ at: stamp(), where: w, text: t }); save(); dlg.close(); if (view === 'settings') draw(); toast('Suggestion added', 'See all', () => location.hash = 'settings'); }; },
+  suggest() { const w = view === 'home' ? 'Front page' : (VIEWS.find(v => v[0] === view) || [0, view === 'join' ? 'Sign up' : view === 'signin' ? 'Sign in' : 'Reading page'])[1]; dialog(`<h2 id="dlgt">Suggest a change</h2><div class="stack"><p>What should be different on “${w}”?</p><textarea id="sg" rows="4" aria-label="Your suggestion"></textarea><div class="row"><button id="sgs">Add suggestion</button><button class="t" data-do="close">Cancel</button></div>${S.suggestions.length ? `<p class="s">${S.suggestions.length} waiting in Settings. Send them together when you are done.</p>` : ''}</div>`); $('#sg').focus(); $('#sgs').onclick = () => { const t = $('#sg').value.trim(); if (!t) return; S.suggestions.push({ at: stamp(), where: w, text: t }); save(); dlg.close(); if (view === 'settings') draw(); toast('Suggestion added', 'See all', () => location.hash = 'settings'); }; },
   copysug() { copy(sugText()); }, clearsug() { const old = S.suggestions; S.suggestions = []; save(); draw(); toast('Cleared', 'Undo', () => { S.suggestions = old; save(); draw(); }); },
-  close() { dlg.close(); }
+  close() { dlg.close(); }, copyteacher() { copy(teacherText(D())); },
+  ivtime() { ivGo(); }, ivstop() { ivEnd(); }, ivnext() { if (iv.url) URL.revokeObjectURL(iv.url); let n; do n = Math.floor(Math.random() * INTERVIEW.length); while (n === iv.i); iv = { i: n, left: 120, on: false, url: '', err: '', fresh: true }; draw(); iv.fresh = false; },
+  async ivrec() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { iv.err = 'This browser cannot record. Use the timer instead.'; return draw(); }
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { iv.err = 'The microphone is blocked. Allow it for this site, or use the timer.'; return draw(); }
+    if (view !== 'interview') return st.getTracks().forEach(t => t.stop()); const parts = []; rec = new MediaRecorder(st); rec.ondataavailable = e => e.data.size && parts.push(e.data);
+    rec.onstop = () => { st.getTracks().forEach(t => t.stop()); clearInterval(ivT); if (iv.url) URL.revokeObjectURL(iv.url); iv.on = false; if (view === 'interview') { iv.url = URL.createObjectURL(new Blob(parts, { type: rec.mimeType })); draw(); } }; rec.start(); ivGo();
+  },
+  jback() { jn.step--; draw(); }, takeup: takeUp, again() { up = { state: '' }; draw(); }, paste() { const t = $('#ptxt').value; if (W(t) < 20) return toast('Paste at least 20 words'); up = { state: 'found', found: Importer.fromText(t) }; draw(); scrollTo(0, 0); },
+  dream(b) { const u = UNIS.find(x => x.id === b.dataset.u), i = S.dreams.indexOf(u.id), add = i < 0; demo = null; const h = S.schools.findIndex(s => s.name === u.full);
+    if (add) { S.dreams.push(u.id); if (h < 0) S.schools.push({ id: uid(), name: u.full, round: ROUNDS[0], date: '', done: {}, prompts: [] }); } else { S.dreams.splice(i, 1); const s = S.schools[h]; if (s && !s.date && !s.prompts.length && !Object.values(s.done).some(Boolean)) S.schools.splice(h, 1); }
+    touch(); $$(`[data-u="${u.id}"]`).forEach(e => { const c = e.closest('.uni') || e; c.classList.toggle('lit', add); const q = e.matches('button') ? e : null; if (q) { q.setAttribute('aria-pressed', add); if (q.classList.contains('dreamb')) q.textContent = add ? 'On my dream list' : 'Add to my dream list'; } }); const k = $('#stick'); if (k) k.innerHTML = stickers(); if (view === 'home') { header(); toast(add ? `${u.n} is on your list and in your schools` : `${u.n} removed`, add ? 'See my desk' : '', () => location.hash = 'desk'); } },
+  async forgot() { const m = $('#s-mail').value.trim(); if (!mailOk(m)) return wrong('Type your email above first.'); try { await Account.recover(m); wrong(''); toast('If that email has an account, a link is on its way.'); } catch (e) { wrong(e.say); } },
+  async signout() { if (meta.dirty) { await send(); if (meta.dirty) return toast('Your last changes have not reached your account yet. Check your connection first.'); } await Account.signOut(); clearTimeout(cloudT); S = blank(); setMeta({}); try { localStorage.removeItem(KEY); } catch (e) {} location.hash = 'home'; toast('Signed out'); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) A[b.dataset.do]?.(b); });
+
+/* ---------- dream universities ---------- */
+{
+  const track = $('#track'), plane = $('#plane'), route = $('#route'), done = $('#routeon'), len = route.getTotalLength(), n = UNIS.length; let cur = 0, auto = !calm.matches, near = false, touched = 0, raf = 0;
+  track.innerHTML = UNIS.map((u, i) => `<article class="uni" id="u-${u.id}" data-i="${i}" style="background:${u.bg}" aria-label="${u.full}, ${i + 1} of ${n}"><div class="pic">${u.svg}</div><div class="cap"><h3>${u.n}</h3><p>${u.at}</p><p class="aid">${u.blind ? 'Asking for aid does not hurt your chances' : 'Asking for aid can affect the decision'}</p><div class="row"><button class="dreamb" data-do="dream" data-u="${u.id}" aria-pressed="false">Add to my dream list</button><a target="_blank" rel="noopener" href="${u.url}">Official page</a></div></div></article>`).join('');
+  const cards = [...track.children], mid = c => c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2;
+  const paint = () => {
+    raf = 0; const x = track.scrollLeft, w = cards[1].offsetLeft - cards[0].offsetLeft; let best = 0, bd = 1e9;
+    cards.forEach((c, i) => { const d = (mid(c) - x) / w, a = Math.min(1, Math.abs(d)); if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; } c.style.setProperty('--d', Math.max(-1.5, Math.min(1.5, d)).toFixed(3)); c.style.setProperty('--a', a.toFixed(3)); });
+    const f = Math.max(0, Math.min(1, x / Math.max(1, track.scrollWidth - track.clientWidth))), p = route.getPointAtLength(len * f), q = route.getPointAtLength(Math.min(len, len * f + 2)), o = route.getPointAtLength(Math.max(0, len * f - 2));
+    plane.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - o.y, q.x - o.x) * 57.3})`); done.style.strokeDasharray = `${len * f} ${len}`;
+    if (best !== cur || !$('#uniat').textContent) { cur = best; $('#uniat').textContent = UNIS[cur].full; cards.forEach((c, i) => c.classList.toggle('mid', i === cur)); $('#uprev').disabled = cur === 0; $('#unext').disabled = cur === n - 1; }
+  };
+  const to = i => track.scrollTo({ left: mid(cards[Math.max(0, Math.min(n - 1, i))]), behavior: calm.matches ? 'auto' : 'smooth' }), hand = () => { touched = Date.now(); };
+  track.addEventListener('scroll', () => raf ||= requestAnimationFrame(paint), { passive: true }); addEventListener('resize', paint);
+  $('#uprev').onclick = () => { hand(); to(cur - 1); }; $('#unext').onclick = () => { hand(); to(cur + 1); };
+  track.addEventListener('keydown', e => { if (e.target !== track) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); hand(); to(cur + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  ['pointerdown', 'wheel', 'focusin', 'touchstart'].forEach(k => track.addEventListener(k, hand, { passive: true })); track.addEventListener('click', e => { const c = e.target.closest('.uni'); if (c && +c.dataset.i !== cur && !e.target.closest('a,button')) to(+c.dataset.i); });
+  const pb = $('#upause'), lab = () => { pb.textContent = auto ? 'Pause' : 'Play'; }; lab(); pb.onclick = () => { auto = !auto; touched = 0; lab(); if (auto) to(cur === n - 1 ? 0 : cur + 1); };
+  new IntersectionObserver(e => { near = e[0].isIntersecting; $('#universities').classList.toggle('live', near); if (near) paint(); }, { threshold: .15 }).observe(track);
+  setInterval(() => { if (auto && near && view === 'home' && !document.hidden && Date.now() - touched > 12000 && !track.matches(':hover')) to(cur === n - 1 ? 0 : cur + 1); }, 4200);
+  window.lightUnis = () => UNIS.forEach(u => { const on = S.dreams.includes(u.id), c = document.getElementById('u-' + u.id); c.classList.toggle('lit', on); const b = c.querySelector('.dreamb'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'On my dream list' : 'Add to my dream list'; });
+  requestAnimationFrame(paint);
+}
 
 /* ---------- front page ---------- */
 const TRY = [['Quiet', 'I helped people at the school library and was responsible for many books.'], ['Strong', 'Catalogued 1,400 donated books by hand; opened library 2 evenings a week; trained 6 Form 2 students to run it after me.'], ['Too long', 'Catalogued 1,400 donated books by hand over two holidays; opened the school library 2 evenings a week for all forms; trained 6 Form 2 students so that they could run it after me.']];
@@ -277,6 +449,6 @@ if (!calm.matches) {
 }
 book.onclick = () => { const s = book.classList.toggle('shut'); book.classList.remove('go'); if (!s) { book.offsetWidth; book.classList.add('go'); } };
 
-load(); route();
+load(); route(); if (Account.user) sync();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

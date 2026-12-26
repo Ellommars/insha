@@ -1,4 +1,4 @@
-/* Insha engine: pattern checks that run on the student's own device. Nothing here calls a server. */
+/* EssayWing engine: pattern checks that run on the student's own device. Nothing here calls a server. */
 const Engine = (() => {
   const words = t => (String(t || '').trim().match(/\S+/g) || []).length;
   const chars = t => [...String(t || '')].length;

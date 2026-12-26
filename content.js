@@ -8,7 +8,7 @@ const DIM = [
 ];
 const PROMPTS = ['Background, identity, interest or talent', 'A challenge, setback or failure', 'A belief or idea you questioned', 'Something done for you that made you grateful', 'An event that sparked growth', 'A topic that makes you lose track of time', 'A topic of your choice'];
 const LEVELS = ['School', 'State/Regional', 'National', 'International'];
-const KINDS = ['Academic', 'Art', 'Athletics', 'Career oriented', 'Community service', 'Computer/Technology', 'Cultural', 'Debate/Speech', 'Environmental', 'Family responsibilities', 'Journalism/Publication', 'Music', 'Religious', 'Research', 'Robotics', 'School spirit', 'Student government', 'Theater', 'Work (paid)', 'Other'];
+const KINDS = ['Academic', 'Art', 'Athletics', 'Career oriented', 'Community service', 'Computer/Technology', 'Cultural', 'Dance', 'Debate/Speech', 'Environmental', 'Family responsibilities', 'Foreign exchange', 'Internship', 'Journalism/Publication', 'Language', 'Music', 'Religious', 'Research', 'Robotics', 'School spirit', 'Science/Math', 'Social justice', 'Student government', 'Theater', 'Work (paid)', 'Other'];
 const ROUNDS = ['Regular Decision', 'Early Action', 'Early Decision', 'Early Decision II', 'Rolling'];
 const CURRICULA = ['', '8-4-4', 'CBC', 'IGCSE/A-Level', 'IB', 'Baccalauréat', 'US', 'Other'];
 const CTX = [
@@ -26,6 +26,20 @@ const EXAMPLES = [
   { t: 'An honor a reader abroad will not know', a: 'Top student in mocks', b: 'Ranked 1st of 214 in county joint mock exams, Form 4', n: '“Of 214” tells the reader how hard it was. Without it, they have to guess.' },
   { t: 'Explaining a grade', a: 'My grades dropped because of many problems that were not my fault.', b: 'Our only chemistry teacher left in Term 1 and was not replaced until Term 3. My grade fell from A- to C+. I joined a neighbouring school’s Saturday class and finished with a B+.', n: 'Fact, effect, action. No apology is needed.' },
   { t: 'A roommate note', a: 'I am a hardworking and friendly individual who respects others.', b: 'Fair warning: I narrate my cooking like a football match, and the beans always lose.', n: 'This kind of prompt wants a person, not a reference letter.' }
+];
+const INTERVIEW = [
+  ['Tell me about yourself.', 'Two or three things you care about, not your report card. End on something they can ask about.'],
+  ['What do you do when nobody has asked you to do anything?', 'Real curiosity. Small and specific beats grand.'],
+  ['Tell me about a time something went wrong.', 'What you did next. Spend most of your answer there.'],
+  ['Why do you want to study this subject?', 'The moment it caught you, and one question in it you still cannot answer.'],
+  ['What would your younger brother or sister say about you?', 'Honesty and some humour. A fault is welcome.'],
+  ['Who taught you something important outside school?', 'A person we can picture, and what you do differently because of them.'],
+  ['What is your town like, and what would you change?', 'You notice things around you. One change, and why you chose it.'],
+  ['Why this university?', 'A course, a lab, a club or a way of teaching. If it would fit another university, dig further.'],
+  ['What have you changed your mind about?', 'What you used to think, what happened, and what you think now.'],
+  ['What will you do if you find classes harder than you expected?', 'Who you would ask, and an example of asking for help before.'],
+  ['Teach me something in one minute.', 'Clear steps and an example. Any topic works, even cooking ugali.'],
+  ['Is there anything you would like me to know?', 'Something your application does not show. Have this one ready.']
 ];
 const GLOSSARY = [
   ['Common App', 'One online form that you fill in once and send to many universities.'],
@@ -46,6 +60,7 @@ const SCHOOLING = [
 ];
 const FAQ = [
   ['Will it write my essay?', 'No. It marks, questions and explains. If the words are not yours, the essay cannot do its job.'],
+  ['What happens to the PDF I upload?', 'It is opened inside your own browser and is never sent anywhere. EssayWing keeps only the essay, activities, honors, context and college answers. It ignores your address, birthday, family and passport details, and the file itself is not saved.'],
   ['Who can see what I write?', 'In this preview your work stays in this browser, on this device. Nobody else can see it unless you send a reading link or a backup file.'],
   ['Does a good mark mean I will get in?', 'No. Admission depends on many things that no tool can see. The marks only tell you what to work on.'],
   ['Is it only for Kenyan students?', 'It is built with Kenyan and other African students in mind, because their schools need the most explaining. Anyone using the Common App can use it.'],
@@ -66,6 +81,8 @@ The hearing aid came back last August. I had spent my gap year learning from a t
 
 I still have that first screwdriver, and I still draw everything before I touch it. The drawings are how I remember that each closed box was built by a person, and can be understood by another one.`;
 const SAMPLE = () => ({
+  dreams: ['princeton', 'dartmouth', 'stanford'],
+  letter: { teacher: 'Mrs Atieno', subject: 'Physics, Form 3 and 4', moments: 'The week the lab lost power and I brought the repaired supplies back.', proud: 'My physics grade fell to B- when we had no teacher. I ran a 6 a.m. study group until it returned to A.', by: localDay(8) },
   profile: { name: 'Achieng', school: 'Sample High School', country: 'Kenya', curr: '8-4-4', major: 'Electrical engineering', gap: true },
   essay: {
     prompt: 5, text: SAMPLE_ESSAY, ideas: {}, versions: [{ at: 'First draft', text: SAMPLE_ESSAY.replace('I still have that first screwdriver, and I still draw', 'In conclusion, I have learned a lot and I will always draw').replace('It took two hours. ', '') }],
