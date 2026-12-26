@@ -177,3 +177,5 @@ body.focus #top,body.focus .aside,body.focus #bar{display:none!important}body.fo
 @media(max-width:600px){#top{gap:8px}#top .btn{padding:6px 12px;font-size:14.5px}.sheet,.marked{padding-left:38px;padding-right:12px;font-size:17px;background-image:linear-gradient(90deg,transparent 26px,color-mix(in srgb,var(--pen) 55%,transparent) 26px 28px,transparent 28px),repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px)}.cols:not(.n){grid-template-columns:minmax(0,1fr)}dl.gl div,.web{grid-template-columns:minmax(0,1fr)}#suggest{display:none}#top{padding-inline:14px 8px}.brand{gap:8px}.brand svg{width:36px}.brand b{font-size:23px}.brand i{font-size:13px;line-height:1.08;text-wrap:balance}}
 @media print{#top,.onward,#bar,.aside,.noprint,#toast{display:none!important}#app,.two{display:block}.sheet,.marked{border:0;background:none;padding:0;color:#000}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,::view-transition-old(page),::view-transition-new(page){animation:none!important;transition:none!important}}
+
+.uctl svg{display:block}
