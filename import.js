@@ -25,7 +25,7 @@ const Importer = (() => {
     /* headers and footers: copyright lines, page numbers, and lines repeated at the edge of most pages */
     const edge = l => l.y < l.H * .075 || l.y > l.H * .93, key = l => low(l.t).replace(/\d+/g, '#'), seen = {};
     out.forEach(l => { if (edge(l)) (seen[key(l)] ||= new Set()).add(l.p); });
-    return out.filter(l => !/©.*common app/i.test(l.t) && !/property of (the )?common app/i.test(l.t) && !(edge(l) && (/^(page )?\d+( (of|\/) \d+)?$/i.test(l.t) || (pages.length > 2 && seen[key(l)].size >= Math.max(2, pages.length * .5)))));
+    return out.filter(l => !/©.*common app/i.test(l.t) && !/property of (the )?common app/i.test(l.t) && !(edge(l) && (/^(page )?\d+( (of|\/) \d+)?$/i.test(l.t) || (pages.length > 1 && seen[key(l)].size >= Math.max(2, pages.length * .5)))));
   }
 
   /* lines -> paragraphs, using short last lines and wider gaps */
