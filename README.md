@@ -12,14 +12,14 @@
 - A whole check for limits, repeated wording and shared themes
 - PDF upload that sorts a whole application into sections, on the student's own device
 - Dream universities, a teacher sheet for recommendation letters, and interview practice
-- Ask Wing, a helper with built-in answers, ready to connect to an AI
-- Sign-up pages, with email accounts ready to switch on (see `supabase/`)
+- Ask Wing, a helper with built-in answers, and an AI (DeepSeek) for signed-in people, 20 questions a day each
+- Email accounts that keep each person's book private and in step across devices (see `supabase/`)
 - Works offline and can be installed on a phone
 
 ## What is not connected yet
 - **AI review.** The marks are simple pattern checks. The full review on the sample student was written by hand.
 - **Payments.** Prices are shown, but nothing can be charged.
-- **Accounts.** The code is ready, but no account server is connected. Until then, work is saved only in the visitor's own browser.
+- **Emails.** Email confirmation is off for testing, and password reset emails only reach the project owner. Connect an email service and turn confirmation back on before real students join.
 
 ## Files
 | File | What to change there |
