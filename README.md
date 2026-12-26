@@ -12,6 +12,7 @@
 - A whole check for limits, repeated wording and shared themes
 - PDF upload that sorts a whole application into sections, on the student's own device
 - Dream universities, a teacher sheet for recommendation letters, and interview practice
+- Ask Wing, a helper with built-in answers, ready to connect to an AI
 - Sign-up pages, with email accounts ready to switch on (see `supabase/`)
 - Works offline and can be installed on a phone
 
@@ -26,6 +27,7 @@
 | `content.js` | Words, examples, prompts, questions and the sample student |
 | `engine.js` | The checks |
 | `unis.js` | The universities, their drawings and aid notes |
+| `answers.js` | What Ask Wing knows |
 | `import.js` | Reading a PDF |
 | `account.js`, `config.js` | Email accounts |
 | `brand/` | Logo and link preview picture |

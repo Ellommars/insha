@@ -26,6 +26,7 @@ const Account = (() => {
     newPassword: password => call('/auth/v1/user', 'PUT', { password }, true),
     /* the link in an email comes back with the session after the # */
     async fromLink(h) { const q = new URLSearchParams(h); if (!on || !q.get('access_token')) return null; keep({ at: q.get('access_token'), rt: q.get('refresh_token'), exp: Date.now() + (+q.get('expires_in') || 3600) * 1000 }); try { const u = await call('/auth/v1/user', 'GET', null, true); keep({ ...s, id: u.id, email: u.email }); return q.get('type') || 'signup'; } catch (e) { keep(null); throw e; } },
+    async ask(messages) { let r; try { r = await fetch(CONFIG.url + '/functions/v1/ask', { method: 'POST', headers: { apikey: CONFIG.key, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) }); } catch (e) { throw { say: e.say || 'No connection right now.' }; } const j = await r.json().catch(() => ({})); if (!r.ok) throw { say: r.status === 429 ? 'You have used today’s AI questions.' : r.status === 401 ? 'Sign in again to use the AI.' : 'The AI is not answering right now.' }; return String(j.text || '').slice(0, 4000); },
     async pull() { const j = await call('/rest/v1/books?select=data,updated_at&user_id=eq.' + s.id, 'GET', null, true); return j[0] || null; },
     async push(data) { const j = await call('/rest/v1/books?on_conflict=user_id&select=updated_at', 'POST', { user_id: s.id, data }, true, { Prefer: 'resolution=merge-duplicates,return=representation' }); return j[0].updated_at; }
   };
